@@ -81,22 +81,22 @@
     .site-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--hairline);
     }
     .brand-text {
       display: inline-flex;
-      align-items: center;
+      align-items: baseline;
       gap: 10px;
       text-decoration: none;
       color: var(--ink);
     }
-    .brand-svg {
-      height: 20px;
-      width: auto;
-      display: block;
-      opacity: 0.94;
+    .brand-tc {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
     }
     .brand-en {
       font-family: var(--font-en);
@@ -246,7 +246,7 @@
     <section class="hero-screen" aria-label="希音閣首屏">
       <header class="site-header">
         <a class="brand-text" href="#">
-          <img class="brand-svg" src="assets/brand/kion-wordmark.svg" alt="希音閣" />
+          <span class="brand-tc">希音閣</span>
           <span class="brand-en">KION</span>
         </a>
         <nav class="site-nav" aria-label="主導覽">
