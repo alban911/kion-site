@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Yuji+Boku&family=Zhi+Mang+Xing&text=%E5%B8%8C%E9%9F%B3%E9%96%A3" rel="stylesheet" />
 
   <style>
     @font-face {
@@ -33,7 +32,6 @@
       --hairline: rgba(22, 21, 19, 0.22);
       --hairline-soft: rgba(22, 21, 19, 0.11);
 
-      --font-display: "Liu Jian Mao Cao", "Yuji Boku", "Noto Serif TC", Georgia, serif;
       --font-serif: "Noto Serif TC", "ClubSerifFallback", "PMingLiU", Georgia, serif;
       --font-sans-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
       --font-en: "Inter", system-ui, -apple-system, sans-serif;
@@ -83,22 +81,22 @@
     .site-header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--hairline);
     }
     .brand-text {
       display: inline-flex;
-      align-items: baseline;
+      align-items: center;
       gap: 10px;
       text-decoration: none;
       color: var(--ink);
     }
-    .brand-tc {
-      font-family: var(--font-display);
-      font-size: 14.5px;
-      font-weight: 600;
-      letter-spacing: 0.18em;
+    .brand-svg {
+      height: 20px;
+      width: auto;
+      display: block;
+      opacity: 0.94;
     }
     .brand-en {
       font-family: var(--font-en);
@@ -248,7 +246,7 @@
     <section class="hero-screen" aria-label="希音閣首屏">
       <header class="site-header">
         <a class="brand-text" href="#">
-          <span class="brand-tc">希音閣</span>
+          <img class="brand-svg" src="assets/brand/kion-wordmark.svg" alt="希音閣" />
           <span class="brand-en">KION</span>
         </a>
         <nav class="site-nav" aria-label="主導覽">
