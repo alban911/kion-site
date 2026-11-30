@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>希音閣 · KION</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#f5eedf" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Yuji+Boku&family=Zhi+Mang+Xing&text=%E5%B8%8C%E9%9F%B3%E9%96%A3" rel="stylesheet" />
+
+  <style>
+    @font-face {
+      font-family: "ClubSerifFallback";
+      src: url("assets/brand/fonts/NotoSerifTC-VF.ttf") format("truetype"),
+           local("Noto Serif TC"),
+           local("Source Han Serif TC");
+      font-weight: 200 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-paper: #f5eedf;
+      --ink: #161513;
+      --ink-body: #2a2723;
+      --ink-muted: #555049;
+      --ink-subtle: #787066;
+      --vermilion: #944432;
+      --hairline: rgba(22, 21, 19, 0.22);
+      --hairline-soft: rgba(22, 21, 19, 0.11);
+
+      --font-display: "Liu Jian Mao Cao", "Yuji Boku", "Noto Serif TC", Georgia, serif;
+      --font-serif: "Noto Serif TC", "ClubSerifFallback", "PMingLiU", Georgia, serif;
+      --font-sans-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      --font-en: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: var(--bg-paper);
+      background-image: url("assets/brand/zen-washi-tile.jpg");
+      background-repeat: repeat;
+      background-size: 960px auto;
+    }
+
+    body {
+      font-family: var(--font-sans-tc);
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding-left: clamp(20px, 5vw, 48px);
+      padding-right: clamp(20px, 5vw, 48px);
+    }
+
+    /* --- Screen 1: Full-Viewport Hero --- */
+    .hero-screen {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: clamp(22px, 3.5vw, 36px);
+      padding-bottom: clamp(28px, 4.5vw, 44px);
+    }
+
+    /* Clean Typographic Header (No mini raster icon, no pill border) */
+    .site-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .brand-text {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-tc {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+    }
+    .brand-en {
+      font-family: var(--font-en);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      color: var(--ink-muted);
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 3vw, 28px);
+    }
+    .nav-link {
+      position: relative;
+      font-family: var(--font-sans-tc);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -3px;
+      height: 1px;
+      background: var(--vermilion);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link:hover {
+      color: var(--ink);
+    }
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* Hero Centerpiece */
+    .hero-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(20px, 4vh, 40px) 0;
+      animation: heroEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes heroEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .enso-frame {
+      position: relative;
+      width: min(68vw, 390px);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+      margin-bottom: clamp(-14px, -1.8vw, -6px);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .enso-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+      transform-origin: 49.51% 48.46%;
+      will-change: transform;
+    }
+    .seal-portal {
+      position: absolute;
+      left: 77.6%;
+      top: 75.1%;
+      width: 10.2%;
+      height: 9.8%;
+      z-index: 5;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .seal-portal:hover {
+      box-shadow: 0 0 0 1px rgba(148, 68, 50, 0.45), 0 0 16px rgba(148, 68, 50, 0.22);
+      transform: scale(1.04);
+    }
+
+    .enso-frame.is-idle .dust-cap   { animation: idleDust 4.8s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+    .enso-frame.is-idle .cone-rings { animation: idleRings 4.8s cubic-bezier(0.37, 0, 0.63, 1) 0.12s infinite; }
+    .enso-frame.is-idle .enso-outer { animation: idleOuter 4.8s cubic-bezier(0.37, 0, 0.63, 1) 0.24s infinite; }
+    @keyframes idleDust  { 0%, 100% { transform: scale3d(1,1,1); } 45% { transform: scale3d(1.014,1.014,1); } }
+    @keyframes idleRings { 0%, 100% { transform: scale3d(1,1,1); } 45% { transform: scale3d(1.008,1.008,1); } }
+    @keyframes idleOuter { 0%, 100% { transform: scale3d(1,1,1); } 45% { transform: scale3d(1.003,1.003,1); } }
+
+    /* Heavy, tight ink-block Wordmark + Clean Romaji */
+    .wordmark-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-title-svg {
+      width: min(64vw, 276px);
+      height: auto;
+      display: block;
+      opacity: 0.94;
+    }
+    .hero-title-en {
+      margin-top: 8px;
+      font-family: var(--font-en);
+      font-size: clamp(13.5px, 1.45vw, 15px);
+      font-weight: 600;
+      letter-spacing: 0.62em;
+      padding-left: 0.62em;
+      color: #3c3833;
+    }
+
+    .site-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-en);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--ink-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Screen 1: Hero -->
+    <section class="hero-screen" aria-label="希音閣首屏">
+      <header class="site-header">
+        <a class="brand-text" href="#">
+          <span class="brand-tc">希音閣</span>
+          <span class="brand-en">KION</span>
+        </a>
+        <nav class="site-nav" aria-label="主導覽">
+          <a class="nav-link" href="chamber.html">聽音室</a>
+        </nav>
+      </header>
+
+      <div class="hero-center">
+        <div class="enso-frame is-idle" id="heroEnso" role="button" tabindex="0" aria-label="希音閣水墨振膜標誌，點擊觸發低頻共振">
+          <img class="enso-layer enso-outer" src="assets/brand/layers/enso-outer.webp" alt="" aria-hidden="true" />
+          <img class="enso-layer cone-rings" src="assets/brand/layers/cone-rings.webp" alt="" aria-hidden="true" />
+          <img class="enso-layer dust-cap" src="assets/brand/layers/dust-cap.webp" alt="" aria-hidden="true" />
+          <img class="enso-layer seal-yin" src="assets/brand/layers/seal-yin.webp" alt="朱砂音印" />
+          <a class="seal-portal" id="sealPortal" href="chamber.html" aria-label="進入秘境聽音室" title="秘境聽音室"></a>
+        </div>
+
+        <div class="wordmark-lockup">
+          <img class="hero-title-svg" src="assets/brand/kion-wordmark.svg" alt="希音閣" />
+          <div class="hero-title-en">KION</div>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <span>希音閣 · KION</span>
+        <span>大音希聲</span>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const frame = document.getElementById('heroEnso');
+      const sealPortal = document.getElementById('sealPortal');
+      if (sealPortal) {
+        sealPortal.addEventListener('click', (e) => e.stopPropagation());
+      }
+      if (!frame) return;
+
+      const dustCap = frame.querySelector('.dust-cap');
+      const coneRings = frame.querySelector('.cone-rings');
+      const ensoOuter = frame.querySelector('.enso-outer');
+      let raf = null;
+      let startTime = 0;
+      let peakAmp = 0;
+
+      function evalWave(t, delay, amp) {
+        const dt = t - delay;
+        if (dt <= 0) return 1;
+        return 1 + amp * Math.exp(-4.6 * dt) * Math.sin(2 * Math.PI * 6.5 * dt);
+      }
+
+      function step(now) {
+        const t = (now - startTime) / 1000;
+        const sDust = evalWave(t, 0, peakAmp);
+        const sRings = evalWave(t, 0.032, peakAmp * 0.56);
+        const sOuter = evalWave(t, 0.064, peakAmp * 0.20);
+        dustCap.style.transform = `scale3d(${sDust.toFixed(5)}, ${sDust.toFixed(5)}, 1)`;
+        coneRings.style.transform = `scale3d(${sRings.toFixed(5)}, ${sRings.toFixed(5)}, 1)`;
+        ensoOuter.style.transform = `scale3d(${sOuter.toFixed(5)}, ${sOuter.toFixed(5)}, 1)`;
+        if (t < 0.95) {
+          raf = requestAnimationFrame(step);
+        } else {
+          dustCap.style.transform = '';
+          coneRings.style.transform = '';
+          ensoOuter.style.transform = '';
+          frame.classList.add('is-idle');
+          raf = null;
+        }
+      }
+
+      function trigger(amp) {
+        if (raf) cancelAnimationFrame(raf);
+        frame.classList.remove('is-idle');
+        peakAmp = amp;
+        startTime = performance.now();
+        raf = requestAnimationFrame(step);
+      }
+
+      frame.addEventListener('mouseenter', () => trigger(0.026));
+      frame.addEventListener('click', () => trigger(0.046));
+
+      document.querySelectorAll('.font-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.documentElement.style.setProperty('--font-display', `"${btn.dataset.font}", "Noto Serif TC", serif`);
+          document.querySelectorAll('.font-btn').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
