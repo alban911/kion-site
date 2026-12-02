@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>秘境聽音室 · 十二時辰留聲 | 希音閣 · KION</title>
+  <title>秘境聽音室 · 十二時辰留聲 | 希音堂 · KION</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#f5f0e6" />
@@ -606,9 +606,9 @@
       <div class="running-head-row">
         <div class="rh-left">
           <span class="rh-seal-tag">音印秘境</span>
-          <span>KION · 希音閣 · 聽音室</span>
+          <span>KION · 希音堂 · 聽音室</span>
         </div>
-        <a class="rh-back" href="index.html">← 返回希音閣</a>
+        <a class="rh-back" href="index.html">← 返回希音堂</a>
       </div>
       <div class="rh-sep"></div>
     </header>
@@ -626,13 +626,13 @@
         </div>
 
         <div class="wordmark-wrap">
-          <img class="wordmark-svg" src="assets/brand/kion-wordmark.svg" alt="希音閣" />
+          <img class="wordmark-svg" src="assets/brand/kion-wordmark.svg" alt="希音堂" />
           <div class="wordmark-en">KION</div>
         </div>
 
         <div class="now-playing-meta">
           <div class="np-kicker" id="npKicker">STANDBY · 等待開聲</div>
-          <div class="np-title" id="npTitle">閣主示範 · Gymnopédie No. 1</div>
+          <div class="np-title" id="npTitle">堂主示範 · Gymnopédie No. 1</div>
           <div class="np-note" id="npNote">點擊下方播放，或點選右側訪客留聲。</div>
         </div>
 
@@ -663,7 +663,7 @@
             <span class="section-sub" id="poolCount">0 / 5 席 · 滾動覆蓋</span>
           </div>
           <ul class="track-list" id="trackList"></ul>
-          <button class="fallback-pill" id="playDefaultBtn" type="button">重聽閣主示範曲（Gymnopédie No. 1）</button>
+          <button class="fallback-pill" id="playDefaultBtn" type="button">重聽堂主示範曲（Gymnopédie No. 1）</button>
         </div>
 
         <form class="upload-card" id="uploadForm" novalidate>
@@ -704,7 +704,7 @@
     (function () {
       const DEFAULT_TRACK = {
         id: '__default__',
-        title: '閣主示範 · Gymnopédie No. 1',
+        title: '堂主示範 · Gymnopédie No. 1',
         note: 'Erik Satie（1888）· 極簡、緩慢而略帶憂鬱的鋼琴獨奏',
         url: 'assets/audio/gymnopedie-no1.mp3',
         isDefault: true,
@@ -907,7 +907,7 @@
 
       function updateNowPlayingUI() {
         if (currentTrack.isDefault) {
-          npKicker.textContent = isPlaying ? 'HOST DEMO · 正在共鳴' : 'HOST DEMO · 閣主示範';
+          npKicker.textContent = isPlaying ? 'HOST DEMO · 正在共鳴' : 'HOST DEMO · 堂主示範';
           npTitle.textContent = currentTrack.title;
           npNote.textContent = currentTrack.note;
         } else {
