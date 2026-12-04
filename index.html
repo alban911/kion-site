@@ -277,6 +277,20 @@
       letter-spacing: 0.14em;
       color: var(--ink-subtle);
     }
+
+    /* Hidden Study Portal: visually identical to footer motto until hovered */
+    .study-portal {
+      color: inherit;
+      text-decoration: none;
+      cursor: default;
+      transition: color 0.45s ease;
+    }
+    .study-portal:hover,
+    .study-portal:focus-visible {
+      color: var(--vermilion);
+      cursor: pointer;
+      outline: none;
+    }
   </style>
 </head>
 <body>
@@ -314,7 +328,7 @@
 
       <footer class="site-footer">
         <span>希音堂 · KION</span>
-        <span>大音希聲</span>
+        <a class="study-portal" href="study/" aria-label="書齋藏書">大音希聲</a>
       </footer>
     </section>
   </div>

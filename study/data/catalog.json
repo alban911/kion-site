@@ -1,0 +1,15 @@
+{
+  "collectionTitle": "山中敬三著作集 · 繁體中文復刻版",
+  "collectionSubtitle": "Stereo Sound 別冊 像素級排版復刻電子雜誌",
+  "issues": [
+    {
+      "slug": "k2_209_224",
+      "title": "感動之音 — JBL Project K2 徹底研究",
+      "subtitle": "季刊『Stereo Sound』No.94 1990 Spring 別冊・山中敬三",
+      "pageRange": "P209–P224",
+      "pageCount": 16,
+      "cover": "issues/k2_209_224/thumbs/p209.webp",
+      "metaUrl": "issues/k2_209_224/meta.json"
+    }
+  ]
+}

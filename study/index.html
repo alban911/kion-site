@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>山中敬三著作集 · 希音堂 KION 書齋</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#f5eedf" />
+  <meta name="description" content="希音堂 KION 書齋 · 季刊『Stereo Sound』別冊・山中敬三作品集像素級排版復刻電子雜誌。" />
+  <link rel="stylesheet" href="assets/reader.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- KION Running Head -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button class="icon-btn" id="btn-toc" title="目錄與篇目 (T)" aria-label="目錄">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M4 7h16M4 12h16M4 17h10" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <a class="brand-lockup brand-link" href="../index.html" title="返回希音堂首頁">
+            <span class="brand-tc">希音堂</span>
+            <span class="brand-en">KION</span>
+            <span class="seal-tag">書齋</span>
+          </a>
+
+          <span class="v-rule" aria-hidden="true"></span>
+
+          <div class="title-group">
+            <h1 id="issue-title" class="issue-title">載入中…</h1>
+            <span id="issue-subtitle" class="issue-subtitle"></span>
+          </div>
+        </div>
+
+        <nav class="topbar-center" aria-label="閱讀模式">
+          <div class="mode-tabs" role="tablist">
+            <button class="tab-btn active" data-mode="spread" id="mode-spread" role="tab">雙頁對開</button>
+            <button class="tab-btn" data-mode="single" id="mode-single" role="tab">單頁</button>
+            <button class="tab-btn" data-mode="compare" id="mode-compare" role="tab" title="快捷鍵 D">日漢對照</button>
+          </div>
+        </nav>
+
+        <div class="topbar-right">
+          <div class="lang-toggle" id="lang-switch" role="group" aria-label="版本切換">
+            <button class="lang-btn active" data-lang="zh" id="lang-zh">繁</button>
+            <span class="lang-sep">/</span>
+            <button class="lang-btn" data-lang="ja" id="lang-ja">日</button>
+          </div>
+
+          <span class="v-rule hide-sm" aria-hidden="true"></span>
+
+          <div class="zoom-controls">
+            <button class="icon-btn mono-btn" id="btn-zoom-out" title="縮小 (-)" aria-label="縮小">−</button>
+            <button class="zoom-readout" id="btn-zoom-reset" title="重設縮放 (0)">100%</button>
+            <button class="icon-btn mono-btn" id="btn-zoom-in" title="放大 (+)" aria-label="放大">+</button>
+          </div>
+
+          <button class="icon-btn" id="btn-thumbs" title="縮圖總覽 (G)" aria-label="縮圖總覽">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="0.8"/>
+              <rect x="14" y="3.5" width="6.5" height="6.5" rx="0.8"/>
+              <rect x="3.5" y="14" width="6.5" height="6.5" rx="0.8"/>
+              <rect x="14" y="14" width="6.5" height="6.5" rx="0.8"/>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="btn-fullscreen" title="全螢幕 (F)" aria-label="全螢幕">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v3m17 0V5A1.5 1.5 0 0 0 19 3.5h-3m0 17h3a1.5 1.5 0 0 0 1.5-1.5v-3M3.5 16v3A1.5 1.5 0 0 0 5 20.5h3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Washi Desk Stage -->
+    <main class="stage-viewport" id="stage-viewport">
+      <!-- RTL Navigation: Left = Next Page, Right = Prev Page -->
+      <button class="nav-zone nav-next" id="btn-next" title="下一頁 (←)" aria-label="下一頁">
+        <span class="nav-arrow">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <div class="stage-canvas" id="stage-canvas">
+        <div class="book-shell" id="book-shell">
+          <div class="book-edge edge-left" id="edge-left" aria-hidden="true"></div>
+          <div class="spread-frame" id="spread-frame">
+            <!-- Pages rendered dynamically -->
+          </div>
+          <div class="book-edge edge-right" id="edge-right" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <button class="nav-zone nav-prev" id="btn-prev" title="上一頁 (→)" aria-label="上一頁">
+        <span class="nav-arrow">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <div class="toast" id="toast" aria-live="polite"></div>
+    </main>
+
+    <!-- Bottom RTL Architectural Ruler -->
+    <footer class="bottombar" id="bottombar">
+      <div class="bottombar-inner">
+        <span class="ruler-edge" id="label-end">P224</span>
+        <div class="ruler-track" id="ruler-track" role="navigation" aria-label="頁碼刻度尺">
+          <!-- Ticks rendered dynamically in RTL order -->
+        </div>
+        <span class="ruler-edge" id="label-start">P209</span>
+        <span class="page-indicator" id="page-indicator">P209</span>
+      </div>
+    </footer>
+
+    <!-- TOC & Issue Switcher Drawer -->
+    <aside class="drawer drawer-left" id="toc-drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-title-row">
+          <span class="seal-tag">目次</span>
+          <h2>章節與篇目</h2>
+        </div>
+        <button class="icon-btn" id="btn-close-toc" aria-label="關閉目錄">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-section">
+          <div class="drawer-section-title">本篇節點</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+        <div class="drawer-section" id="catalog-section">
+          <div class="drawer-section-title">收錄篇目</div>
+          <ul class="catalog-list" id="catalog-list"></ul>
+        </div>
+        <div class="drawer-section shortcuts-box">
+          <div class="drawer-section-title">鍵盤操作</div>
+          <div class="shortcut-row"><kbd>←</kbd> / <kbd>Space</kbd><span>下一頁（向左翻）</span></div>
+          <div class="shortcut-row"><kbd>→</kbd><span>上一頁（向右翻）</span></div>
+          <div class="shortcut-row"><kbd>D</kbd><span>日漢原版對照</span></div>
+          <div class="shortcut-row"><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd><span>縮放 / 還原</span></div>
+          <div class="shortcut-row"><kbd>F</kbd><span>全螢幕閱讀</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Thumbnails Drawer -->
+    <aside class="drawer drawer-bottom" id="thumbs-drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-title-row">
+          <span class="seal-tag">全覽</span>
+          <h2>頁面縮圖</h2>
+        </div>
+        <button class="icon-btn" id="btn-close-thumbs" aria-label="關閉縮圖">✕</button>
+      </div>
+      <div class="thumbs-grid" id="thumbs-grid"></div>
+    </aside>
+
+    <div class="backdrop" id="backdrop"></div>
+  </div>
+
+  <script src="assets/reader.js"></script>
+</body>
+</html>
