@@ -842,7 +842,77 @@
     else document.exitFullscreen?.();
   });
 
+  const bgmAudio = document.getElementById("bgmAudio");
+  const soundBtns = [
+    document.getElementById("btn-shelf-sound"),
+    document.getElementById("btn-reader-sound"),
+  ].filter(Boolean);
+  let bgmPlaying = false;
+  let bgmFadeRaf = null;
+
+  function syncSoundButtons(playing) {
+    for (const btn of soundBtns) {
+      btn.classList.toggle("is-playing", playing);
+      btn.setAttribute("aria-pressed", playing ? "true" : "false");
+      btn.setAttribute(
+        "aria-label",
+        playing ? "暫停背景鋼琴曲 Gymnopédie No. 1" : "播放背景鋼琴曲 Gymnopédie No. 1"
+      );
+      const label = btn.querySelector(".sound-label");
+      if (label) label.textContent = playing ? "播放中" : "聆聽";
+    }
+  }
+
+  function fadeBgmVolume(targetVol, durationMs, onDone) {
+    if (!bgmAudio) return;
+    if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
+    const startVol = bgmAudio.volume;
+    const startTime = performance.now();
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      bgmAudio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
+      if (t < 1) {
+        bgmFadeRaf = requestAnimationFrame(step);
+      } else {
+        bgmFadeRaf = null;
+        if (onDone) onDone();
+      }
+    }
+    bgmFadeRaf = requestAnimationFrame(step);
+  }
+
+  async function toggleBgm() {
+    if (!bgmAudio) return;
+    if (bgmPlaying) {
+      bgmPlaying = false;
+      syncSoundButtons(false);
+      fadeBgmVolume(0, 320, () => {
+        if (!bgmPlaying) bgmAudio.pause();
+      });
+      return;
+    }
+    bgmPlaying = true;
+    bgmAudio.volume = 0.02;
+    try {
+      await bgmAudio.play();
+      syncSoundButtons(true);
+      fadeBgmVolume(0.75, 550);
+    } catch {
+      bgmPlaying = false;
+      syncSoundButtons(false);
+    }
+  }
+
+  for (const btn of soundBtns) {
+    btn.addEventListener("click", toggleBgm);
+  }
+
   async function handleLogout() {
+    if (bgmAudio && bgmPlaying) {
+      bgmPlaying = false;
+      bgmAudio.pause();
+      syncSoundButtons(false);
+    }
     try {
       await fetch("/api/study-auth", {
         method: "POST",
