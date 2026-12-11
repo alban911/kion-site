@@ -1,0 +1,658 @@
+{
+  "slug": "ss235_club",
+  "title": "Stereo Sound No.235 · 立體聲中國俱樂部會員專刊",
+  "subtitle": "季刊『Stereo Sound』No.235 俱樂部會刊裝訂版 · H1–H4 / P191–P250",
+  "author": "Stereo Sound Club China",
+  "direction": "rtl",
+  "pageRange": "封面 – P250 – 封底",
+  "aspectRatio": 0.708171,
+  "hasOriginalJA": false,
+  "toc": [
+    {
+      "label": "封面 · Stereo Sound No.235",
+      "page": "H1"
+    },
+    {
+      "label": "封二 · 發燒需要時間的沉澱",
+      "page": "H2"
+    },
+    {
+      "label": "立體聲中國俱樂部 會員天地目錄",
+      "page": 191
+    },
+    {
+      "label": "從木箱到金屬裝甲：Hi-End 音箱材質與結構進化史",
+      "page": 192
+    },
+    {
+      "label": "探尋「精準還原」的純粹哲學——對話杭州藝源音響總經理吳洪川",
+      "page": 198
+    },
+    {
+      "label": "理性派超級發燒友，與他打造的金屬奇蹟（MM）",
+      "page": 201
+    },
+    {
+      "label": "完整重現藝術意圖：Stereo Sound 深度專訪 TAD 開發團隊負責人",
+      "page": 205
+    },
+    {
+      "label": "中國唱片演奏家訪問一：上海灘「師爺」",
+      "page": 209
+    },
+    {
+      "label": "從源頭到揚聲器：法國 Totaldac 全系列評述",
+      "page": 219
+    },
+    {
+      "label": "形簡意深：拉脫維亞 Aretai Contra 系列揚聲器",
+      "page": 229
+    },
+    {
+      "label": "中國唱片演奏家訪問二：杭州張鳴先生",
+      "page": 233
+    },
+    {
+      "label": "十年磨一劍的親民 Hi-Fi 力作：德生 HD-100D 數位播放機深度評測",
+      "page": 240
+    },
+    {
+      "label": "三十載音響潮起潮落，上海發燒音響的世代傳承",
+      "page": 242
+    },
+    {
+      "label": "跨界藝術家——畢玉奇",
+      "page": 246
+    },
+    {
+      "label": "立體聲中國俱樂部會員名單",
+      "page": 250
+    },
+    {
+      "label": "封三 · 器材是人與音樂溝通的橋樑",
+      "page": "H3"
+    },
+    {
+      "label": "封底 · Stereo Sound Club China",
+      "page": "H4"
+    }
+  ],
+  "pages": [
+    {
+      "page": "H1",
+      "label": "封面",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/h1.webp",
+      "thumb": "issues/ss235_club/thumbs/h1.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": "H2",
+      "label": "封二",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/h2.webp",
+      "thumb": "issues/ss235_club/thumbs/h2.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 191,
+      "label": "P191",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p191.webp",
+      "thumb": "issues/ss235_club/thumbs/p191.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 192,
+      "label": "P192",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p192.webp",
+      "thumb": "issues/ss235_club/thumbs/p192.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 193,
+      "label": "P193",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p193.webp",
+      "thumb": "issues/ss235_club/thumbs/p193.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 194,
+      "label": "P194",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p194.webp",
+      "thumb": "issues/ss235_club/thumbs/p194.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 195,
+      "label": "P195",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p195.webp",
+      "thumb": "issues/ss235_club/thumbs/p195.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 196,
+      "label": "P196",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p196.webp",
+      "thumb": "issues/ss235_club/thumbs/p196.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 197,
+      "label": "P197",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p197.webp",
+      "thumb": "issues/ss235_club/thumbs/p197.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 198,
+      "label": "P198",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p198.webp",
+      "thumb": "issues/ss235_club/thumbs/p198.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 199,
+      "label": "P199",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p199.webp",
+      "thumb": "issues/ss235_club/thumbs/p199.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 200,
+      "label": "P200",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p200.webp",
+      "thumb": "issues/ss235_club/thumbs/p200.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 201,
+      "label": "P201",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p201.webp",
+      "thumb": "issues/ss235_club/thumbs/p201.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 202,
+      "label": "P202",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p202.webp",
+      "thumb": "issues/ss235_club/thumbs/p202.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 203,
+      "label": "P203",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p203.webp",
+      "thumb": "issues/ss235_club/thumbs/p203.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 204,
+      "label": "P204",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p204.webp",
+      "thumb": "issues/ss235_club/thumbs/p204.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 205,
+      "label": "P205",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p205.webp",
+      "thumb": "issues/ss235_club/thumbs/p205.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 206,
+      "label": "P206",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p206.webp",
+      "thumb": "issues/ss235_club/thumbs/p206.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 207,
+      "label": "P207",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p207.webp",
+      "thumb": "issues/ss235_club/thumbs/p207.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 208,
+      "label": "P208",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p208.webp",
+      "thumb": "issues/ss235_club/thumbs/p208.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 209,
+      "label": "P209",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p209.webp",
+      "thumb": "issues/ss235_club/thumbs/p209.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 210,
+      "label": "P210",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p210.webp",
+      "thumb": "issues/ss235_club/thumbs/p210.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 211,
+      "label": "P211",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p211.webp",
+      "thumb": "issues/ss235_club/thumbs/p211.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 212,
+      "label": "P212",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p212.webp",
+      "thumb": "issues/ss235_club/thumbs/p212.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 213,
+      "label": "P213",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p213.webp",
+      "thumb": "issues/ss235_club/thumbs/p213.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 214,
+      "label": "P214",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p214.webp",
+      "thumb": "issues/ss235_club/thumbs/p214.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 215,
+      "label": "P215",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p215.webp",
+      "thumb": "issues/ss235_club/thumbs/p215.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 216,
+      "label": "P216",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p216.webp",
+      "thumb": "issues/ss235_club/thumbs/p216.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 217,
+      "label": "P217",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p217.webp",
+      "thumb": "issues/ss235_club/thumbs/p217.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 218,
+      "label": "P218",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p218.webp",
+      "thumb": "issues/ss235_club/thumbs/p218.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 219,
+      "label": "P219",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p219.webp",
+      "thumb": "issues/ss235_club/thumbs/p219.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 220,
+      "label": "P220",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p220.webp",
+      "thumb": "issues/ss235_club/thumbs/p220.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 221,
+      "label": "P221",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p221.webp",
+      "thumb": "issues/ss235_club/thumbs/p221.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 222,
+      "label": "P222",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p222.webp",
+      "thumb": "issues/ss235_club/thumbs/p222.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 223,
+      "label": "P223",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p223.webp",
+      "thumb": "issues/ss235_club/thumbs/p223.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 224,
+      "label": "P224",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p224.webp",
+      "thumb": "issues/ss235_club/thumbs/p224.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 225,
+      "label": "P225",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p225.webp",
+      "thumb": "issues/ss235_club/thumbs/p225.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 226,
+      "label": "P226",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p226.webp",
+      "thumb": "issues/ss235_club/thumbs/p226.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 227,
+      "label": "P227",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p227.webp",
+      "thumb": "issues/ss235_club/thumbs/p227.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 228,
+      "label": "P228",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p228.webp",
+      "thumb": "issues/ss235_club/thumbs/p228.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 229,
+      "label": "P229",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p229.webp",
+      "thumb": "issues/ss235_club/thumbs/p229.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 230,
+      "label": "P230",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p230.webp",
+      "thumb": "issues/ss235_club/thumbs/p230.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 231,
+      "label": "P231",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p231.webp",
+      "thumb": "issues/ss235_club/thumbs/p231.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 232,
+      "label": "P232",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p232.webp",
+      "thumb": "issues/ss235_club/thumbs/p232.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 233,
+      "label": "P233",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p233.webp",
+      "thumb": "issues/ss235_club/thumbs/p233.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 234,
+      "label": "P234",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p234.webp",
+      "thumb": "issues/ss235_club/thumbs/p234.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 235,
+      "label": "P235",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p235.webp",
+      "thumb": "issues/ss235_club/thumbs/p235.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 236,
+      "label": "P236",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p236.webp",
+      "thumb": "issues/ss235_club/thumbs/p236.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 237,
+      "label": "P237",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p237.webp",
+      "thumb": "issues/ss235_club/thumbs/p237.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 238,
+      "label": "P238",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p238.webp",
+      "thumb": "issues/ss235_club/thumbs/p238.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 239,
+      "label": "P239",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p239.webp",
+      "thumb": "issues/ss235_club/thumbs/p239.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 240,
+      "label": "P240",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p240.webp",
+      "thumb": "issues/ss235_club/thumbs/p240.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 241,
+      "label": "P241",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p241.webp",
+      "thumb": "issues/ss235_club/thumbs/p241.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 242,
+      "label": "P242",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p242.webp",
+      "thumb": "issues/ss235_club/thumbs/p242.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 243,
+      "label": "P243",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p243.webp",
+      "thumb": "issues/ss235_club/thumbs/p243.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 244,
+      "label": "P244",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p244.webp",
+      "thumb": "issues/ss235_club/thumbs/p244.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 245,
+      "label": "P245",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p245.webp",
+      "thumb": "issues/ss235_club/thumbs/p245.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 246,
+      "label": "P246",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p246.webp",
+      "thumb": "issues/ss235_club/thumbs/p246.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 247,
+      "label": "P247",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p247.webp",
+      "thumb": "issues/ss235_club/thumbs/p247.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 248,
+      "label": "P248",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p248.webp",
+      "thumb": "issues/ss235_club/thumbs/p248.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 249,
+      "label": "P249",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/p249.webp",
+      "thumb": "issues/ss235_club/thumbs/p249.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": 250,
+      "label": "P250",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/p250.webp",
+      "thumb": "issues/ss235_club/thumbs/p250.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": "H3",
+      "label": "封三",
+      "side": "left",
+      "zh": "issues/ss235_club/pages/h3.webp",
+      "thumb": "issues/ss235_club/thumbs/h3.webp",
+      "width": 1577,
+      "height": 2226
+    },
+    {
+      "page": "H4",
+      "label": "封底",
+      "side": "right",
+      "zh": "issues/ss235_club/pages/h4.webp",
+      "thumb": "issues/ss235_club/thumbs/h4.webp",
+      "width": 1577,
+      "height": 2226
+    }
+  ]
+}

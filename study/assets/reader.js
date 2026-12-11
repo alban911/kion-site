@@ -23,6 +23,10 @@
 
   const els = {
     app: document.getElementById("app"),
+    shelfCount: document.getElementById("shelf-count"),
+    shelfTitle: document.getElementById("shelf-title"),
+    shelfSubtitle: document.getElementById("shelf-subtitle"),
+    shelfGrid: document.getElementById("shelf-grid"),
     topbar: document.getElementById("topbar"),
     bottombar: document.getElementById("bottombar"),
     title: document.getElementById("issue-title"),
@@ -33,13 +37,14 @@
     spreadFrame: document.getElementById("spread-frame"),
     edgeLeft: document.getElementById("edge-left"),
     edgeRight: document.getElementById("edge-right"),
-    btnPrev: document.getElementById("btn-prev"),
-    btnNext: document.getElementById("btn-next"),
     rulerTrack: document.getElementById("ruler-track"),
     labelStart: document.getElementById("label-start"),
     labelEnd: document.getElementById("label-end"),
     indicator: document.getElementById("page-indicator"),
     langSwitch: document.getElementById("lang-switch"),
+    modeCompare: document.getElementById("mode-compare"),
+    langZoomRule: document.getElementById("lang-zoom-rule"),
+    shortcutCompare: document.getElementById("shortcut-compare"),
     zoomReset: document.getElementById("btn-zoom-reset"),
     tocDrawer: document.getElementById("toc-drawer"),
     tocList: document.getElementById("toc-list"),
@@ -53,6 +58,53 @@
   let toastTimer = null;
   let idleTimer = null;
   let flipTimer = null;
+  let activeTocTarget = null;
+  let authRedirecting = false;
+
+  async function verifySessionOrReload() {
+    if (authRedirecting) return;
+    try {
+      const res = await fetch("/api/study-auth", { cache: "no-store" });
+      if (res.status === 401 || res.status === 403) {
+        authRedirecting = true;
+        window.location.reload();
+        return;
+      }
+      const data = await res.json().catch(() => null);
+      if (data && data.authenticated === false) {
+        authRedirecting = true;
+        window.location.reload();
+      }
+    } catch {
+      // Ignore transient network hiccups
+    }
+  }
+
+  function formatPageLabel(p) {
+    if (!p) return "";
+    if (p.label) return p.label;
+    return typeof p.page === "number" ? `P${p.page}` : String(p.page);
+  }
+
+  function pageHashToken(p) {
+    if (!p) return "";
+    return typeof p.page === "number" ? `p${p.page}` : String(p.page).toLowerCase();
+  }
+
+  function pageImgSrc(p, lang = state.lang) {
+    if (!p) return "";
+    if (state.meta?.hasOriginalJA && p[lang]) return p[lang];
+    return p.zh || p.src || p.ja || "";
+  }
+
+  function samePageId(a, b) {
+    return String(a).toLowerCase() === String(b).toLowerCase();
+  }
+
+  function findPageArrayIndex(pageId) {
+    if (!state.meta?.pages) return -1;
+    return state.meta.pages.findIndex((p) => samePageId(p.page, pageId));
+  }
 
   function cancelFlipAnimation() {
     clearTimeout(flipTimer);
@@ -68,6 +120,7 @@
   }
 
   function wakeChrome() {
+    if (document.body.classList.contains("is-shelf")) return;
     els.app.classList.remove("chrome-hidden");
     clearTimeout(idleTimer);
     if (state.drawerOpen || state.hoveringChrome || state.mode === "compare") return;
@@ -107,33 +160,38 @@
       : Math.max(0, state.meta.pages.length - 1);
   }
 
-  function currentAnchorPageNum() {
-    if (!state.meta) return 209;
+  function currentAnchorPage() {
+    if (!state.meta?.pages?.length) return null;
     if (state.mode === "spread") {
       const sp = state.spreads[state.index];
-      return (sp.right || sp.left).page;
+      return sp ? (sp.right || sp.left) : state.meta.pages[0];
     }
-    return state.meta.pages[state.index].page;
+    return state.meta.pages[state.index] || state.meta.pages[0];
   }
 
-  function findIndexForPage(pageNum, mode = state.mode) {
+  function findIndexForPage(pageId, mode = state.mode) {
     if (mode === "spread") {
       const idx = state.spreads.findIndex(
-        (sp) => (sp.left && sp.left.page === pageNum) || (sp.right && sp.right.page === pageNum)
+        (sp) =>
+          (sp.left && samePageId(sp.left.page, pageId)) ||
+          (sp.right && samePageId(sp.right.page, pageId))
       );
       return idx >= 0 ? idx : 0;
     }
-    const idx = state.meta.pages.findIndex((p) => p.page === pageNum);
+    const idx = findPageArrayIndex(pageId);
     return idx >= 0 ? idx : 0;
   }
 
   function labelForIndex(idx) {
     if (state.mode === "spread") {
       const sp = state.spreads[idx];
-      if (sp.left && sp.right) return `P${sp.right.page}–P${sp.left.page}`;
-      return `P${(sp.right || sp.left).page}`;
+      if (!sp) return "";
+      if (sp.left && sp.right) {
+        return `${formatPageLabel(sp.right)}–${formatPageLabel(sp.left)}`;
+      }
+      return formatPageLabel(sp.right || sp.left);
     }
-    return `P${state.meta.pages[idx].page}`;
+    return formatPageLabel(state.meta.pages[idx]);
   }
 
   function applyTransform() {
@@ -167,21 +225,35 @@
   }
 
   function preloadNeighbors() {
-    const key = state.lang;
+    const key = state.meta?.hasOriginalJA ? state.lang : "zh";
     for (const idx of [state.index - 1, state.index + 1]) {
       if (idx < 0 || idx > maxIndex()) continue;
       if (state.mode === "spread") {
         const sp = state.spreads[idx];
-        if (sp.left) preloadUrl(sp.left[key]);
-        if (sp.right) preloadUrl(sp.right[key]);
-      } else if (state.mode === "compare") {
+        if (sp.left) preloadUrl(pageImgSrc(sp.left, key));
+        if (sp.right) preloadUrl(pageImgSrc(sp.right, key));
+      } else if (state.mode === "compare" && state.meta?.hasOriginalJA) {
         const p = state.meta.pages[idx];
         preloadUrl(p.ja);
         preloadUrl(p.zh);
       } else {
-        preloadUrl(state.meta.pages[idx][key]);
+        preloadUrl(pageImgSrc(state.meta.pages[idx], key));
       }
     }
+  }
+
+  function makeEmptySlot(refPage, extraClass = "") {
+    const slot = document.createElement("div");
+    slot.className = `page-slot slot-empty ${extraClass}`.trim();
+    slot.setAttribute("aria-hidden", "true");
+    if (refPage) {
+      const spacer = document.createElement("img");
+      spacer.src = pageImgSrc(refPage);
+      spacer.alt = "";
+      spacer.style.opacity = "0";
+      slot.appendChild(spacer);
+    }
+    return slot;
   }
 
   function makePageSlot(src, alt, extraClass = "") {
@@ -195,7 +267,14 @@
     if (img.complete) clearLoading();
     else {
       img.addEventListener("load", clearLoading, { once: true });
-      img.addEventListener("error", clearLoading, { once: true });
+      img.addEventListener(
+        "error",
+        () => {
+          clearLoading();
+          verifySessionOrReload();
+        },
+        { once: true }
+      );
     }
     slot.appendChild(img);
     return slot;
@@ -239,31 +318,49 @@
     cancelFlipAnimation();
     const frame = els.spreadFrame;
 
-    // Determine if we can run authentic 3D center-spine double-spread flip
+    const prevSp = prevIndex !== null ? state.spreads[prevIndex] : null;
+    const nextSp = state.spreads[state.index];
+    const hasFlipPages =
+      prevSp &&
+      nextSp &&
+      (direction > 0
+        ? Boolean(prevSp.left && nextSp.right)
+        : Boolean(prevSp.right && nextSp.left));
+
     const can3DFlip =
       direction !== 0 &&
       prevIndex !== null &&
       state.mode === "spread" &&
       Math.abs(state.index - prevIndex) === 1 &&
-      state.spreads[prevIndex]?.left &&
-      state.spreads[prevIndex]?.right &&
-      state.spreads[state.index]?.left &&
-      state.spreads[state.index]?.right;
+      hasFlipPages;
 
     if (can3DFlip) {
-      const prevSp = state.spreads[prevIndex];
-      const nextSp = state.spreads[state.index];
       const key = state.lang;
+      const isFullDouble =
+        Boolean(prevSp.left && prevSp.right && nextSp.left && nextSp.right);
 
       frame.innerHTML = "";
-      frame.className = "spread-frame is-double";
+      frame.className = isFullDouble
+        ? "spread-frame is-double"
+        : "spread-frame is-double is-cover-flip";
       els.bookShell.classList.remove("turn-next", "turn-prev");
+
+      const activePages = new Set();
+      if (nextSp.left) activePages.add(String(nextSp.left.page));
+      if (nextSp.right) activePages.add(String(nextSp.right.page));
 
       if (direction > 0) {
         // RTL Next: Left leaf lifts from left over spine onto right
-        // Base layer: new left (revealed underneath) + old right (covered by landing leaf)
-        frame.appendChild(makePageSlot(nextSp.left[key], `P${nextSp.left.page}`, "slot-left"));
-        frame.appendChild(makePageSlot(prevSp.right[key], `P${prevSp.right.page}`, "slot-right"));
+        frame.appendChild(
+          nextSp.left
+            ? makePageSlot(pageImgSrc(nextSp.left, key), formatPageLabel(nextSp.left), "slot-left")
+            : makeEmptySlot(prevSp.left, "slot-left")
+        );
+        frame.appendChild(
+          prevSp.right
+            ? makePageSlot(pageImgSrc(prevSp.right, key), formatPageLabel(prevSp.right), "slot-right")
+            : makeEmptySlot(nextSp.right, "slot-right")
+        );
 
         const overlay = document.createElement("div");
         overlay.className = "flip-overlay";
@@ -271,11 +368,11 @@
           <div class="flip-cast cast-right"></div>
           <div class="flip-leaf flip-from-left">
             <div class="flip-face flip-front">
-              <img src="${prevSp.left[key]}" alt="P${prevSp.left.page}" />
+              <img src="${pageImgSrc(prevSp.left, key)}" alt="${formatPageLabel(prevSp.left)}" />
               <div class="flip-shade"></div>
             </div>
             <div class="flip-face flip-back">
-              <img src="${nextSp.right[key]}" alt="P${nextSp.right.page}" />
+              <img src="${pageImgSrc(nextSp.right, key)}" alt="${formatPageLabel(nextSp.right)}" />
               <div class="flip-shade"></div>
             </div>
           </div>
@@ -283,9 +380,16 @@
         frame.appendChild(overlay);
       } else {
         // RTL Prev: Right leaf lifts from right over spine onto left
-        // Base layer: old left (covered by landing leaf) + new right (revealed underneath)
-        frame.appendChild(makePageSlot(prevSp.left[key], `P${prevSp.left.page}`, "slot-left"));
-        frame.appendChild(makePageSlot(nextSp.right[key], `P${nextSp.right.page}`, "slot-right"));
+        frame.appendChild(
+          prevSp.left
+            ? makePageSlot(pageImgSrc(prevSp.left, key), formatPageLabel(prevSp.left), "slot-left")
+            : makeEmptySlot(nextSp.left, "slot-left")
+        );
+        frame.appendChild(
+          nextSp.right
+            ? makePageSlot(pageImgSrc(nextSp.right, key), formatPageLabel(nextSp.right), "slot-right")
+            : makeEmptySlot(prevSp.right, "slot-right")
+        );
 
         const overlay = document.createElement("div");
         overlay.className = "flip-overlay";
@@ -293,11 +397,11 @@
           <div class="flip-cast cast-left"></div>
           <div class="flip-leaf flip-from-right">
             <div class="flip-face flip-front">
-              <img src="${prevSp.right[key]}" alt="P${prevSp.right.page}" />
+              <img src="${pageImgSrc(prevSp.right, key)}" alt="${formatPageLabel(prevSp.right)}" />
               <div class="flip-shade"></div>
             </div>
             <div class="flip-face flip-back">
-              <img src="${nextSp.left[key]}" alt="P${nextSp.left.page}" />
+              <img src="${pageImgSrc(nextSp.left, key)}" alt="${formatPageLabel(nextSp.left)}" />
               <div class="flip-shade"></div>
             </div>
           </div>
@@ -314,7 +418,7 @@
 
       // Update chrome immediately so indicator & ruler respond with zero lag
       updateBookEdges();
-      syncChromeState(labelForIndex(state.index), new Set([nextSp.left.page, nextSp.right.page]));
+      syncChromeState(labelForIndex(state.index), activePages);
       preloadNeighbors();
       return;
     }
@@ -337,38 +441,39 @@
       const isDouble = Boolean(sp.left && sp.right);
       frame.classList.add(isDouble ? "is-double" : "is-single");
       if (sp.left) {
-        frame.appendChild(makePageSlot(sp.left[state.lang], `P${sp.left.page}`, "slot-left"));
-        activePages.add(sp.left.page);
+        frame.appendChild(makePageSlot(pageImgSrc(sp.left), formatPageLabel(sp.left), "slot-left"));
+        activePages.add(String(sp.left.page));
       }
       if (sp.right) {
-        frame.appendChild(makePageSlot(sp.right[state.lang], `P${sp.right.page}`, "slot-right"));
-        activePages.add(sp.right.page);
+        frame.appendChild(makePageSlot(pageImgSrc(sp.right), formatPageLabel(sp.right), "slot-right"));
+        activePages.add(String(sp.right.page));
       }
       label = labelForIndex(state.index);
-    } else if (state.mode === "single") {
+    } else if (state.mode === "single" || !state.meta.hasOriginalJA) {
       frame.classList.add("is-single");
       const p = state.meta.pages[state.index];
-      frame.appendChild(makePageSlot(p[state.lang], `P${p.page}`));
-      activePages.add(p.page);
-      label = `P${p.page}`;
+      frame.appendChild(makePageSlot(pageImgSrc(p), formatPageLabel(p)));
+      activePages.add(String(p.page));
+      label = formatPageLabel(p);
     } else {
       frame.classList.add("is-compare");
       const p = state.meta.pages[state.index];
+      const pLbl = formatPageLabel(p);
 
       const colJA = document.createElement("div");
       colJA.className = "page-column";
-      colJA.innerHTML = `<div class="compare-header"><span>原版日文</span><span class="compare-pg">P${p.page}</span></div>`;
-      colJA.appendChild(makePageSlot(p.ja, `P${p.page} 原版日文`));
+      colJA.innerHTML = `<div class="compare-header"><span>原版日文</span><span class="compare-pg">${pLbl}</span></div>`;
+      colJA.appendChild(makePageSlot(p.ja, `${pLbl} 原版日文`));
 
       const colZH = document.createElement("div");
       colZH.className = "page-column";
-      colZH.innerHTML = `<div class="compare-header"><span>繁體漢化</span><span class="compare-pg">P${p.page}</span></div>`;
-      colZH.appendChild(makePageSlot(p.zh, `P${p.page} 繁體漢化`));
+      colZH.innerHTML = `<div class="compare-header"><span>繁體漢化</span><span class="compare-pg">${pLbl}</span></div>`;
+      colZH.appendChild(makePageSlot(p.zh, `${pLbl} 繁體漢化`));
 
       frame.appendChild(colJA);
       frame.appendChild(colZH);
-      activePages.add(p.page);
-      label = `對照 P${p.page}`;
+      activePages.add(String(p.page));
+      label = `對照 ${pLbl}`;
     }
 
     updateBookEdges();
@@ -377,37 +482,66 @@
   }
 
   function syncChromeState(label, activePages) {
+    const hasJA = Boolean(state.meta?.hasOriginalJA);
+    const hasPrev = state.index > 0;
+    const hasNext = state.index < maxIndex();
     els.indicator.textContent = label;
-    els.btnPrev.disabled = state.index <= 0;
-    els.btnNext.disabled = state.index >= maxIndex();
-    els.langSwitch.style.display = state.mode === "compare" ? "none" : "inline-flex";
+    els.viewport.classList.toggle("can-turn-prev", hasPrev);
+    els.viewport.classList.toggle("can-turn-next", hasNext);
+    els.langSwitch.style.display = hasJA && state.mode !== "compare" ? "inline-flex" : "none";
+    if (els.modeCompare) els.modeCompare.style.display = hasJA ? "" : "none";
+    if (els.langZoomRule) els.langZoomRule.style.display = hasJA && state.mode !== "compare" ? "" : "none";
+    if (els.shortcutCompare) els.shortcutCompare.style.display = hasJA ? "" : "none";
 
     els.rulerTrack.querySelectorAll(".ruler-tick").forEach((tick) => {
       tick.classList.toggle("active", Number(tick.dataset.idx) === state.index);
     });
 
     els.thumbsGrid.querySelectorAll(".thumb-card").forEach((card) => {
-      card.classList.toggle("active", activePages.has(Number(card.dataset.page)));
+      card.classList.toggle("active", activePages.has(card.dataset.page));
     });
 
-    const anchor = currentAnchorPageNum();
+    const visibleIndices = [...activePages]
+      .map((id) => findPageArrayIndex(id))
+      .filter((i) => i >= 0);
+    const minVisIdx = visibleIndices.length ? Math.min(...visibleIndices) : 0;
+
+    const tocEntries = state.meta.toc || [];
+    const exactMatches = tocEntries.filter((item) => activePages.has(String(item.page)));
     let bestTocPage = null;
-    for (const item of state.meta.toc || []) {
-      if (item.page <= anchor) bestTocPage = item.page;
+    if (exactMatches.length === 1) {
+      bestTocPage = String(exactMatches[0].page);
+    } else if (exactMatches.length > 1) {
+      const clickedMatch = activeTocTarget
+        ? exactMatches.find((item) => samePageId(item.page, activeTocTarget))
+        : null;
+      bestTocPage = String((clickedMatch || exactMatches[0]).page);
+    } else {
+      for (const item of tocEntries) {
+        const idx = findPageArrayIndex(item.page);
+        if (idx >= 0 && idx <= minVisIdx) {
+          bestTocPage = String(item.page);
+        }
+      }
     }
+
     els.tocList.querySelectorAll(".toc-item").forEach((btn) => {
-      btn.classList.toggle("active", Number(btn.dataset.page) === bestTocPage);
+      btn.classList.toggle("active", btn.dataset.page === bestTocPage);
     });
 
-    const targetHash = `#${state.meta.slug}/p${anchor}`;
-    if (window.location.hash !== targetHash) {
-      history.replaceState(null, "", targetHash);
+    const anchor = currentAnchorPage();
+    if (anchor) {
+      const targetHash = `#${state.meta.slug}/${pageHashToken(anchor)}`;
+      if (window.location.hash !== targetHash) {
+        history.replaceState(null, "", targetHash);
+      }
     }
   }
 
   function goToIndex(idx) {
     const clamped = Math.max(0, Math.min(maxIndex(), idx));
     if (clamped === state.index) return;
+    activeTocTarget = null;
     const prevIdx = state.index;
     const dir = clamped > prevIdx ? 1 : -1;
     state.index = clamped;
@@ -416,8 +550,9 @@
     wakeChrome();
   }
 
-  function goToPage(pageNum) {
-    const nextIdx = findIndexForPage(pageNum);
+  function goToPage(pageId) {
+    activeTocTarget = pageId;
+    const nextIdx = findIndexForPage(pageId);
     const dir = nextIdx === state.index ? 0 : nextIdx > state.index ? 1 : -1;
     state.index = nextIdx;
     resetZoom();
@@ -426,13 +561,14 @@
   }
 
   function setMode(nextMode) {
+    if (nextMode === "compare" && !state.meta?.hasOriginalJA) return;
     if (nextMode === state.mode) return;
-    const anchor = currentAnchorPageNum();
+    const anchor = currentAnchorPage();
     state.mode = nextMode;
     document.querySelectorAll("[data-mode]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.mode === nextMode);
     });
-    state.index = findIndexForPage(anchor, nextMode);
+    state.index = anchor ? findIndexForPage(anchor.page, nextMode) : 0;
     renderRuler();
     resetZoom();
     renderStage(0);
@@ -440,6 +576,7 @@
   }
 
   function setLang(nextLang) {
+    if (!state.meta?.hasOriginalJA) return;
     if (nextLang === state.lang) return;
     state.lang = nextLang;
     document.querySelectorAll("[data-lang]").forEach((btn) => {
@@ -453,6 +590,8 @@
     state.drawerOpen = false;
     els.tocDrawer.classList.remove("open");
     els.thumbsDrawer.classList.remove("open");
+    els.tocDrawer.setAttribute("aria-hidden", "true");
+    els.thumbsDrawer.setAttribute("aria-hidden", "true");
     els.backdrop.classList.remove("open");
     wakeChrome();
   }
@@ -464,6 +603,7 @@
       state.drawerOpen = true;
       els.app.classList.remove("chrome-hidden");
       drawer.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
       els.backdrop.classList.add("open");
     }
   }
@@ -471,11 +611,11 @@
   function renderMetaChrome() {
     els.title.textContent = state.meta.title;
     els.subtitle.textContent = state.meta.subtitle;
-    document.title = `${state.meta.title} · 希音堂 KION`;
+    document.title = `${state.meta.title} · 希音堂 KION 書齋`;
 
     const pages = state.meta.pages;
-    els.labelStart.textContent = `P${pages[0].page}`;
-    els.labelEnd.textContent = `P${pages[pages.length - 1].page}`;
+    els.labelStart.textContent = formatPageLabel(pages[0]);
+    els.labelEnd.textContent = formatPageLabel(pages[pages.length - 1]);
 
     els.tocList.innerHTML = "";
     for (const entry of state.meta.toc || []) {
@@ -483,7 +623,9 @@
       const btn = document.createElement("button");
       btn.className = "toc-item";
       btn.dataset.page = String(entry.page);
-      btn.innerHTML = `<span>${entry.label}</span><span class="toc-page">P${entry.page}</span>`;
+      const targetPage = pages.find((p) => samePageId(p.page, entry.page));
+      const badgeText = formatPageLabel(targetPage) || String(entry.page);
+      btn.innerHTML = `<span>${entry.label}</span><span class="toc-page">${badgeText}</span>`;
       btn.addEventListener("click", () => {
         goToPage(entry.page);
         closeDrawers();
@@ -494,43 +636,157 @@
 
     els.thumbsGrid.innerHTML = "";
     for (const p of pages) {
+      const pLbl = formatPageLabel(p);
       const card = document.createElement("button");
       card.className = "thumb-card";
       card.dataset.page = String(p.page);
-      card.innerHTML = `<img src="${p.thumb}" alt="P${p.page}" loading="lazy" /><span class="thumb-label">P${p.page}</span>`;
+      card.innerHTML = `<img src="${p.thumb}" alt="${pLbl}" loading="lazy" /><span class="thumb-label">${pLbl}</span>`;
       card.addEventListener("click", () => {
         goToPage(p.page);
         closeDrawers();
       });
       els.thumbsGrid.appendChild(card);
     }
+
+    els.catalogList.querySelectorAll("[data-slug]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.slug === state.meta.slug);
+    });
+  }
+
+  function showShelf(updateHash = true) {
+    closeDrawers();
+    clearTimeout(idleTimer);
+    cancelFlipAnimation();
+    document.body.classList.add("is-shelf");
+    if (state.catalog?.collectionTitle) {
+      document.title = `${state.catalog.collectionTitle} · 電子書庫`;
+    } else {
+      document.title = "希音堂 KION 書齋 · 電子書庫";
+    }
+    if (updateHash && window.location.hash) {
+      history.pushState(null, "", window.location.pathname + window.location.search);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function showReader() {
+    document.body.classList.remove("is-shelf");
+    wakeChrome();
+  }
+
+  function renderShelf() {
+    if (!state.catalog || !els.shelfGrid) return;
+    if (els.shelfTitle && state.catalog.collectionTitle) {
+      els.shelfTitle.textContent = state.catalog.collectionTitle;
+    }
+    if (els.shelfSubtitle && state.catalog.collectionSubtitle) {
+      els.shelfSubtitle.textContent = state.catalog.collectionSubtitle;
+    }
+    if (els.shelfCount) {
+      els.shelfCount.textContent = `共收錄 ${state.catalog.issues.length} 種`;
+    }
+
+    els.shelfGrid.innerHTML = "";
+    for (const item of state.catalog.issues) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "book-card";
+      card.dataset.slug = item.slug;
+      const coverSrc = item.cover || item.thumb || "";
+      const tagHtml = item.tag ? `<span class="seal-tag">${item.tag}</span>` : "";
+      const countText = item.pageCount ? `${item.pageCount} 頁` : "";
+      const descHtml = item.description ? `<p class="book-desc">${item.description}</p>` : "";
+      card.innerHTML = `
+        <div class="book-cover-frame">
+          <img src="${coverSrc}" alt="${item.title} 封面" loading="lazy" />
+        </div>
+        <div class="book-meta">
+          <div class="book-meta-head">
+            <div class="book-badge-row">
+              ${tagHtml}
+              <span class="book-pages-badge">${countText}</span>
+            </div>
+            <h2 class="book-title">${item.title}</h2>
+            <p class="book-subtitle">${item.subtitle}</p>
+            ${descHtml}
+          </div>
+          <div class="book-meta-foot">
+            <span class="book-range">${item.pageRange}</span>
+            <span class="book-open-cta">開卷閱讀 →</span>
+          </div>
+        </div>
+      `;
+      card.addEventListener("click", () => {
+        loadIssue(item.metaUrl);
+      });
+      els.shelfGrid.appendChild(card);
+    }
   }
 
   async function loadIssue(metaUrl, initialPage = null) {
     const res = await fetch(metaUrl);
+    if (res.status === 401) {
+      window.location.reload();
+      return;
+    }
     state.meta = await res.json();
+    activeTocTarget = initialPage;
+    if (!state.meta.hasOriginalJA) {
+      state.lang = "zh";
+      if (state.mode === "compare") {
+        state.mode = window.innerWidth < 900 ? "single" : "spread";
+      }
+      document.querySelectorAll("[data-lang]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === "zh");
+      });
+    }
     state.spreads = buildSpreads(state.meta.pages);
     renderMetaChrome();
     state.index = initialPage ? findIndexForPage(initialPage) : 0;
     document.querySelectorAll("[data-mode]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.mode === state.mode);
     });
+    showReader();
     renderRuler();
     resetZoom();
     renderStage(0);
     wakeChrome();
   }
 
+  function parseLocationHash() {
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash || hash === "shelf") return { slug: null, page: null };
+    const [slugPart, pagePart] = hash.split("/");
+    let initialPage = null;
+    if (pagePart) {
+      if (/^p\d+$/i.test(pagePart)) initialPage = Number(pagePart.slice(1));
+      else if (/^h[1-4]$/i.test(pagePart)) initialPage = pagePart.toUpperCase();
+    }
+    return { slug: slugPart, page: initialPage };
+  }
+
   async function init() {
     const res = await fetch("data/catalog.json");
+    if (res.status === 401) {
+      window.location.reload();
+      return;
+    }
     state.catalog = await res.json();
+    renderShelf();
 
     els.catalogList.innerHTML = "";
     for (const item of state.catalog.issues) {
       const li = document.createElement("li");
       const btn = document.createElement("button");
       btn.className = "toc-item";
-      btn.innerHTML = `<span>${item.title}</span><span class="toc-page">${item.pageRange}</span>`;
+      btn.dataset.slug = item.slug;
+      btn.innerHTML = `
+        <span class="catalog-meta">
+          <span>${item.title}</span>
+          <span class="catalog-sub">${item.subtitle}</span>
+        </span>
+        <span class="toc-page">${item.pageRange}</span>
+      `;
       btn.addEventListener("click", () => {
         loadIssue(item.metaUrl);
         closeDrawers();
@@ -539,13 +795,13 @@
       els.catalogList.appendChild(li);
     }
 
-    const hash = window.location.hash.replace(/^#/, "");
-    const [slugPart, pagePart] = hash.split("/");
-    const initialIssue =
-      state.catalog.issues.find((x) => x.slug === slugPart) || state.catalog.issues[0];
-    const initialPage = pagePart && /^p\d+$/i.test(pagePart) ? Number(pagePart.slice(1)) : null;
-
-    await loadIssue(initialIssue.metaUrl, initialPage);
+    const { slug, page } = parseLocationHash();
+    const matched = slug ? state.catalog.issues.find((x) => x.slug === slug) : null;
+    if (matched) {
+      await loadIssue(matched.metaUrl, page);
+    } else {
+      showShelf(false);
+    }
   }
 
   // Auto-hide chrome listeners
@@ -563,9 +819,6 @@
   window.addEventListener("pointermove", wakeChrome, { passive: true });
 
   // Navigation & controls
-  els.btnNext.addEventListener("click", () => goToIndex(state.index + 1));
-  els.btnPrev.addEventListener("click", () => goToIndex(state.index - 1));
-
   document.querySelectorAll("[data-mode]").forEach((btn) => {
     btn.addEventListener("click", () => setMode(btn.dataset.mode));
   });
@@ -578,6 +831,7 @@
   els.zoomReset.addEventListener("click", resetZoom);
 
   document.getElementById("btn-toc").addEventListener("click", () => toggleDrawer(els.tocDrawer));
+  els.title.parentElement.addEventListener("click", () => toggleDrawer(els.tocDrawer));
   document.getElementById("btn-close-toc").addEventListener("click", closeDrawers);
   document.getElementById("btn-thumbs").addEventListener("click", () => toggleDrawer(els.thumbsDrawer));
   document.getElementById("btn-close-thumbs").addEventListener("click", closeDrawers);
@@ -588,11 +842,69 @@
     else document.exitFullscreen?.();
   });
 
-  els.viewport.addEventListener("dblclick", (e) => {
-    if (e.target.closest(".nav-zone")) return;
-    if (state.zoom > 1.05) resetZoom();
-    else setZoom(2.0);
+  async function handleLogout() {
+    try {
+      await fetch("/api/study-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+    } finally {
+      window.location.reload();
+    }
+  }
+
+  const lockBtn = document.getElementById("btn-lock");
+  if (lockBtn) lockBtn.addEventListener("click", handleLogout);
+  const shelfLockBtn = document.getElementById("btn-shelf-lock");
+  if (shelfLockBtn) shelfLockBtn.addEventListener("click", handleLogout);
+
+  const shelfBtn = document.getElementById("btn-shelf");
+  if (shelfBtn) {
+    shelfBtn.addEventListener("click", () => showShelf(true));
+  }
+
+  window.addEventListener("hashchange", () => {
+    if (!state.catalog) return;
+    const { slug, page } = parseLocationHash();
+    if (!slug) {
+      showShelf(false);
+      return;
+    }
+    const matched = state.catalog.issues.find((x) => x.slug === slug);
+    if (matched) {
+      if (state.meta?.slug === matched.slug && page) {
+        showReader();
+        goToPage(page);
+      } else {
+        loadIssue(matched.metaUrl, page);
+      }
+    }
   });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      verifySessionOrReload();
+    }
+  });
+
+  function getTurnSide(clientX) {
+    const rect = els.spreadFrame.getBoundingClientRect();
+    const midX = rect.width > 0 ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    return clientX < midX ? "next" : "prev";
+  }
+
+  function updateSideHover(clientX) {
+    if (state.zoom > 1.01 || state.drawerOpen) {
+      els.viewport.classList.remove("hover-next", "hover-prev", "can-click-turn");
+      return;
+    }
+    const side = getTurnSide(clientX);
+    const canTurn = side === "next" ? state.index < maxIndex() : state.index > 0;
+    els.viewport.classList.toggle("hover-next", side === "next");
+    els.viewport.classList.toggle("hover-prev", side === "prev");
+    els.viewport.classList.toggle("can-click-turn", canTurn);
+  }
 
   els.viewport.addEventListener(
     "wheel",
@@ -606,7 +918,7 @@
   );
 
   els.viewport.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".nav-zone")) {
+    if (e.pointerType === "mouse" && e.button !== 0) {
       state.swipeTracking = false;
       return;
     }
@@ -627,10 +939,19 @@
   });
 
   els.viewport.addEventListener("pointermove", (e) => {
-    if (!state.isDragging) return;
-    state.panX = state.panStartX + (e.clientX - state.dragStartX);
-    state.panY = state.panStartY + (e.clientY - state.dragStartY);
-    applyTransform();
+    if (state.isDragging) {
+      state.panX = state.panStartX + (e.clientX - state.dragStartX);
+      state.panY = state.panStartY + (e.clientY - state.dragStartY);
+      applyTransform();
+      return;
+    }
+    if (e.pointerType === "mouse") {
+      updateSideHover(e.clientX);
+    }
+  });
+
+  els.viewport.addEventListener("pointerleave", () => {
+    els.viewport.classList.remove("hover-next", "hover-prev", "can-click-turn");
   });
 
   els.viewport.addEventListener("pointerup", (e) => {
@@ -639,7 +960,7 @@
       els.viewport.classList.remove("is-dragging");
       return;
     }
-    if (!state.swipeTracking || e.target.closest(".nav-zone")) {
+    if (!state.swipeTracking) {
       state.swipeTracking = false;
       return;
     }
@@ -649,11 +970,16 @@
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       if (dx > 0) goToIndex(state.index + 1);
       else goToIndex(state.index - 1);
+    } else if (Math.hypot(dx, dy) < 10) {
+      const side = getTurnSide(e.clientX);
+      if (side === "next") goToIndex(state.index + 1);
+      else goToIndex(state.index - 1);
+      if (e.pointerType === "mouse") updateSideHover(e.clientX);
     }
   });
 
   window.addEventListener("keydown", (e) => {
-    if (e.target.tagName === "INPUT") return;
+    if (e.target.tagName === "INPUT" || document.body.classList.contains("is-shelf")) return;
     switch (e.key) {
       case "ArrowLeft":
       case " ":
@@ -676,7 +1002,9 @@
         break;
       case "d":
       case "D":
-        setMode(state.mode === "compare" ? "spread" : "compare");
+        if (state.meta?.hasOriginalJA) {
+          setMode(state.mode === "compare" ? "spread" : "compare");
+        }
         break;
       case "t":
       case "T":

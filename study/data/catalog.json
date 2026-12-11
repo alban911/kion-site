@@ -1,15 +1,18 @@
 {
-  "collectionTitle": "山中敬三著作集 · 繁體中文復刻版",
-  "collectionSubtitle": "Stereo Sound 別冊 像素級排版復刻電子雜誌",
+  "collectionTitle": "希音堂 KION 書齋",
+  "collectionSubtitle": "立體聲中國俱樂部會員專刊線上藏書",
   "issues": [
     {
-      "slug": "k2_209_224",
-      "title": "感動之音 — JBL Project K2 徹底研究",
-      "subtitle": "季刊『Stereo Sound』No.94 1990 Spring 別冊・山中敬三",
-      "pageRange": "P209–P224",
-      "pageCount": 16,
-      "cover": "issues/k2_209_224/thumbs/p209.webp",
-      "metaUrl": "issues/k2_209_224/meta.json"
+      "slug": "ss235_club",
+      "tag": "會刊專號",
+      "title": "Stereo Sound No.235 · 立體聲中國俱樂部會員專刊",
+      "subtitle": "季刊『Stereo Sound』No.235 俱樂部會刊裝訂版",
+      "description": "收錄現代高端揚聲器與光電唱放策劃封面、會員天地專訪與評測、TAD 開發團隊深度對話及會員名錄。",
+      "pageRange": "封面 – P250 – 封底",
+      "pageCount": 64,
+      "cover": "issues/ss235_club/pages/h1.webp",
+      "thumb": "issues/ss235_club/thumbs/h1.webp",
+      "metaUrl": "issues/ss235_club/meta.json"
     }
   ]
 }
