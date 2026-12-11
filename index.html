@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@500;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <style>
     @font-face {
@@ -34,7 +34,7 @@
 
       --font-serif: "Noto Serif TC", "ClubSerifFallback", "PMingLiU", Georgia, serif;
       --font-sans-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-      --font-en: "Inter", system-ui, -apple-system, sans-serif;
+      --font-en: "Outfit", system-ui, -apple-system, sans-serif;
     }
 
     *, *::before, *::after {
@@ -88,21 +88,21 @@
     .brand-text {
       display: inline-flex;
       align-items: baseline;
-      gap: 10px;
+      gap: 9px;
       text-decoration: none;
       color: var(--ink);
     }
     .brand-tc {
       font-family: var(--font-serif);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
       letter-spacing: 0.16em;
     }
     .brand-en {
       font-family: var(--font-en);
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.24em;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
       color: var(--ink-muted);
     }
 
@@ -251,19 +251,19 @@
       z-index: 2;
     }
     .hero-title-svg {
-      width: min(64vw, 276px);
+      width: min(64vw, 284px);
       height: auto;
       display: block;
       opacity: 0.94;
     }
     .hero-title-en {
-      margin-top: 8px;
+      margin-top: -2px;
       font-family: var(--font-en);
-      font-size: clamp(13.5px, 1.45vw, 15px);
-      font-weight: 600;
-      letter-spacing: 0.62em;
-      padding-left: 0.62em;
-      color: #3c3833;
+      font-size: clamp(14px, 1.55vw, 16px);
+      font-weight: 500;
+      letter-spacing: 0.82em;
+      padding-left: 0.82em;
+      color: var(--ink-muted);
     }
 
     .site-footer {
@@ -303,7 +303,6 @@
           <span class="brand-en">KION</span>
         </a>
         <nav class="site-nav" aria-label="主導覽">
-          <a class="nav-link" href="chamber.html">聽音室</a>
           <a class="nav-link" href="study/">書齋</a>
           <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="播放背景鋼琴曲 Gymnopédie No. 1">
             <span class="sound-dot" aria-hidden="true"></span>
