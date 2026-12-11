@@ -386,6 +386,7 @@ body.is-shelf .reader-app {
   color: var(--ink-muted);
   cursor: pointer;
   flex-shrink: 0;
+  white-space: nowrap;
   transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 
@@ -460,6 +461,10 @@ body.is-shelf .reader-app {
 .topbar-left {
   min-width: 0;
   flex: 1 1 280px;
+}
+
+.topbar-center, .topbar-right {
+  flex-shrink: 0;
 }
 
 .brand-lockup {
@@ -550,6 +555,8 @@ body.is-shelf .reader-app {
   font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.08em;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   padding: 0 2px;
   transition: color 0.2s ease, transform 0.12s ease;
@@ -1437,9 +1444,22 @@ kbd {
   .topbar {
     padding: 0 10px;
   }
-  .icon-btn, .tab-btn, .lang-btn {
-    min-width: 40px;
-    min-height: 40px;
+  .topbar-inner {
+    gap: 8px;
+  }
+  .topbar-left {
+    flex: 1 1 auto;
+    gap: 6px;
+  }
+  .topbar-center, .topbar-right {
+    gap: 4px;
+  }
+  .icon-btn, .lang-btn {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .tab-btn {
+    min-height: 36px;
   }
   .mode-tabs {
     gap: 10px;
@@ -1452,6 +1472,46 @@ kbd {
   }
   .zoom-controls {
     display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .title-group {
+    display: none;
+  }
+  .topbar-left {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  #btn-fullscreen {
+    display: none;
+  }
+  .topbar {
+    padding: 0 8px;
+  }
+  .topbar-inner {
+    gap: 6px;
+  }
+  .icon-btn, .lang-btn {
+    min-width: 34px;
+    min-height: 34px;
+    width: 34px;
+    height: 34px;
+  }
+  .tab-btn {
+    min-height: 34px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .mode-tabs {
+    gap: 8px;
+  }
+  .shelf-back-btn {
+    padding: 0 8px;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
   }
 }
 
