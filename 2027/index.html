@@ -209,10 +209,10 @@
 </svg>
   </main>
 
-  <!-- 右上角极简八音盒开关（默认开启） -->
+  <!-- 右上角极简八音盒开关（初始为真实未播放态，确认出声后才切为旋转有声态） -->
   <div class="music-wrap">
     <span id="music-hint" class="music-hint">轻触屏幕开启音乐</span>
-    <button id="music-btn" class="music-btn playing" type="button" aria-label="切换八音盒音乐" aria-pressed="true">
+    <button id="music-btn" class="music-btn muted" type="button" aria-label="切换八音盒音乐" aria-pressed="false">
       <svg width="20" height="20" viewBox="-26 -26 52 52" fill="none">
         <g fill="#F0D594">
           <circle cx="-4.2" cy="11.2" r="5.8"/>
@@ -224,8 +224,8 @@
     </button>
   </div>
 
-  <!-- 《新年好》瑞士机械八音盒立体声音频（默认自动播放 + 无缝循环） -->
-  <audio id="bgm" src="music-box.mp3" autoplay loop preload="auto" playsinline webkit-playsinline x5-playsinline></audio>
+  <!-- 《新年好》瑞士机械八音盒立体声音频（无缝循环） -->
+  <audio id="bgm" src="music-box.mp3" loop preload="auto" playsinline webkit-playsinline x5-playsinline></audio>
 
   <script>
   (() => {
@@ -423,29 +423,29 @@
     requestAnimationFrame(frame);
 
     // =========================================================================
-    // 2. 默认自动播放（微信 iOS/Android 深度适配 + 全手势兜底）+ 极简开关 + 触屏微音符
+    // 2. 真实状态驱动的默认自动播放（微信桥接防竞态 + iOS/Android 标准手势解锁）
     // =========================================================================
     const bgm = document.getElementById("bgm");
     const btn = document.getElementById("music-btn");
     const hint = document.getElementById("music-hint");
+    const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
     let userPaused = false;
     let playAttemptInFlight = false;
 
     function syncUI(mode) {
-      // mode: "playing" | "waiting" (浏览器拦截等待首触) | "muted" (用户手动关闭)
+      // mode: "playing" (真正在播放) | "waiting" (被系统拦截等待轻触，保持静音斜线) | "muted" (用户手动静音)
       const isPlaying = mode === "playing";
       const isWaiting = mode === "waiting";
-      const isMuted = mode === "muted";
       btn.classList.toggle("playing", isPlaying);
       btn.classList.toggle("needs-tap", isWaiting);
-      btn.classList.toggle("muted", isMuted);
-      btn.setAttribute("aria-pressed", String(isPlaying || isWaiting));
+      btn.classList.toggle("muted", !isPlaying);
+      btn.setAttribute("aria-pressed", String(isPlaying));
       hint.classList.toggle("show", isWaiting);
     }
 
     function tryAutoPlay(fromGesture = false) {
       if (userPaused) return;
-      if (!bgm.paused && !bgm.ended) {
+      if (!bgm.paused && !bgm.ended && bgm.currentTime > 0) {
         syncUI("playing");
         return;
       }
@@ -457,7 +457,9 @@
       if (p && typeof p.then === "function") {
         p.then(() => {
           playAttemptInFlight = false;
-          syncUI("playing");
+          if (!userPaused && !bgm.paused) {
+            syncUI("playing");
+          }
         }).catch(() => {
           playAttemptInFlight = false;
           if (!userPaused && bgm.paused) {
@@ -470,43 +472,59 @@
       }
     }
 
-    // 由音频真实播放态同步按钮，确保不出现状态漂移
-    bgm.addEventListener("playing", () => syncUI("playing"));
-    bgm.addEventListener("play", () => {
-      if (!bgm.paused) syncUI("playing");
+    // 仅由真实播放推进事件同步有声态，绝不提前伪装成有声图标
+    bgm.addEventListener("playing", () => {
+      if (!userPaused && !bgm.paused) syncUI("playing");
+    });
+    bgm.addEventListener("timeupdate", () => {
+      if (!userPaused && !bgm.paused && bgm.currentTime > 0.05 && !btn.classList.contains("playing")) {
+        syncUI("playing");
+      }
     });
     bgm.addEventListener("pause", () => {
-      if (userPaused) syncUI("muted");
+      syncUI(userPaused ? "muted" : "waiting");
     });
 
-    // 微信内置浏览器自动播放标准钩子（iOS 微信必须套 getNetworkType 回调才最稳定放行）
+    // 微信内置浏览器：避免早期抢跑污染，由 WeixinJSBridgeReady + getNetworkType 同步回调拉起
     function triggerWeixinAutoPlay() {
       if (userPaused) return;
       if (typeof window.WeixinJSBridge === "object" && typeof window.WeixinJSBridge.invoke === "function") {
         window.WeixinJSBridge.invoke("getNetworkType", {}, () => {
           tryAutoPlay(true);
         });
+      } else {
+        tryAutoPlay(true);
       }
-      tryAutoPlay(true);
     }
 
-    document.addEventListener("WeixinJSBridgeReady", triggerWeixinAutoPlay, false);
-    if (typeof window.WeixinJSBridge === "object") {
-      triggerWeixinAutoPlay();
+    if (isWeChat) {
+      document.addEventListener("WeixinJSBridgeReady", triggerWeixinAutoPlay, false);
+      if (typeof window.WeixinJSBridge === "object") {
+        triggerWeixinAutoPlay();
+      }
+      // 兜底：若 450ms 后微信桥未触发自动播放，再执行常规探测并诚实更新提示态
+      setTimeout(() => {
+        if (!userPaused && bgm.paused) tryAutoPlay(false);
+      }, 450);
+    } else {
+      tryAutoPlay(false);
+      bgm.addEventListener("canplay", () => {
+        if (!userPaused && bgm.paused) tryAutoPlay(false);
+      }, { once: true });
     }
 
-    // 音频加载就绪 / 页面展示 / 切回前台时自动补试
-    bgm.addEventListener("loadeddata", () => tryAutoPlay());
-    bgm.addEventListener("canplay", () => tryAutoPlay());
-    window.addEventListener("pageshow", () => tryAutoPlay());
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && !userPaused && bgm.paused) {
-        tryAutoPlay();
+    window.addEventListener("pageshow", () => {
+      if (!userPaused && bgm.paused) {
+        if (isWeChat) triggerWeixinAutoPlay();
+        else tryAutoPlay(false);
       }
     });
-
-    // 立即尝试默认打开
-    tryAutoPlay();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !userPaused && bgm.paused) {
+        if (isWeChat) triggerWeixinAutoPlay();
+        else tryAutoPlay(false);
+      }
+    });
 
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -520,23 +538,20 @@
       }
     });
 
-    // 全手势兼容首触解锁（覆盖 iOS Safari / 微信 WKWebView 的 touchstart/touchend/click 与桌面端 pointerdown/keydown）
+    // 仅在 iOS/Android 100% 认可的 User Activation 事件（touchend / click / keydown）中解锁音频，避免 pointerdown 抢跑冲突
     function unlockOnFirstGesture(e) {
       if (e.target && e.target.closest && e.target.closest(".music-wrap")) return;
       if (bgm.paused && !userPaused) {
         tryAutoPlay(true);
       }
     }
-    ["touchstart", "touchend", "click", "keydown"].forEach((ev) => {
+    ["touchend", "click", "keydown"].forEach((ev) => {
       document.addEventListener(ev, unlockOnFirstGesture, { passive: true });
     });
 
-    // 轻触空白处：同步尝试解锁音频并释放 1 枚轻柔金音符
+    // 轻触空白处释放 1 枚轻柔金音符（不抢跑音频调用）
     document.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".music-wrap")) return;
-      if (bgm.paused && !userPaused) {
-        tryAutoPlay(true);
-      }
       if (tapNotes.length < 12) {
         tapNotes.push({
           x: e.clientX,
