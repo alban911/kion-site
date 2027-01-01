@@ -13,6 +13,7 @@
   <meta property="og:title" content="2027 恭贺新年 · 立体声中国俱乐部">
   <meta property="og:description" content="Stereo Sound Club China 敬贺新春 · 聆听《新年好》八音盒">
   <meta property="og:image" content="https://kion-pavilion.pages.dev/2027/og-cover.jpg">
+  <link rel="preload" href="music-box.mp3" as="audio">
   <style>
     *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -208,10 +209,10 @@
 </svg>
   </main>
 
-  <!-- 右上角极简八音盒开关 -->
+  <!-- 右上角极简八音盒开关（默认开启） -->
   <div class="music-wrap">
-    <span id="music-hint" class="music-hint">轻触开启八音盒</span>
-    <button id="music-btn" class="music-btn muted" type="button" aria-label="切换八音盒音乐">
+    <span id="music-hint" class="music-hint">轻触屏幕开启音乐</span>
+    <button id="music-btn" class="music-btn playing" type="button" aria-label="切换八音盒音乐" aria-pressed="true">
       <svg width="20" height="20" viewBox="-26 -26 52 52" fill="none">
         <g fill="#F0D594">
           <circle cx="-4.2" cy="11.2" r="5.8"/>
@@ -223,8 +224,8 @@
     </button>
   </div>
 
-  <!-- 《新年好》瑞士机械八音盒立体声音频（无缝循环） -->
-  <audio id="bgm" src="music-box.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
+  <!-- 《新年好》瑞士机械八音盒立体声音频（默认自动播放 + 无缝循环） -->
+  <audio id="bgm" src="music-box.mp3" autoplay loop preload="auto" playsinline webkit-playsinline x5-playsinline></audio>
 
   <script>
   (() => {
@@ -422,55 +423,119 @@
     requestAnimationFrame(frame);
 
     // =========================================================================
-    // 2. 微信自动播放三保险 + 极简静音切换 + 触屏微音符
+    // 2. 默认自动播放（微信 iOS/Android 深度适配 + 全手势兜底）+ 极简开关 + 触屏微音符
     // =========================================================================
     const bgm = document.getElementById("bgm");
     const btn = document.getElementById("music-btn");
     const hint = document.getElementById("music-hint");
     let userPaused = false;
+    let playAttemptInFlight = false;
 
-    function syncUI(isPlaying, needsTap) {
+    function syncUI(mode) {
+      // mode: "playing" | "waiting" (浏览器拦截等待首触) | "muted" (用户手动关闭)
+      const isPlaying = mode === "playing";
+      const isWaiting = mode === "waiting";
+      const isMuted = mode === "muted";
       btn.classList.toggle("playing", isPlaying);
-      btn.classList.toggle("muted", !isPlaying);
-      btn.classList.toggle("needs-tap", !!needsTap);
-      hint.classList.toggle("show", !!needsTap);
+      btn.classList.toggle("needs-tap", isWaiting);
+      btn.classList.toggle("muted", isMuted);
+      btn.setAttribute("aria-pressed", String(isPlaying || isWaiting));
+      hint.classList.toggle("show", isWaiting);
     }
 
-    function tryAutoPlay() {
+    function tryAutoPlay(fromGesture = false) {
       if (userPaused) return;
+      if (!bgm.paused && !bgm.ended) {
+        syncUI("playing");
+        return;
+      }
+      if (playAttemptInFlight && !fromGesture) return;
+      playAttemptInFlight = true;
+      bgm.muted = false;
+      bgm.volume = 1.0;
       const p = bgm.play();
       if (p && typeof p.then === "function") {
-        p.then(() => syncUI(true, false)).catch(() => syncUI(false, true));
+        p.then(() => {
+          playAttemptInFlight = false;
+          syncUI("playing");
+        }).catch(() => {
+          playAttemptInFlight = false;
+          if (!userPaused && bgm.paused) {
+            syncUI("waiting");
+          }
+        });
       } else {
-        syncUI(!bgm.paused, bgm.paused);
+        playAttemptInFlight = false;
+        syncUI(!bgm.paused ? "playing" : "waiting");
       }
     }
 
-    // 微信内置浏览器自动播放标准钩子
-    document.addEventListener("WeixinJSBridgeReady", () => tryAutoPlay(), false);
-    if (typeof window.WeixinJSBridge === "object" && typeof window.WeixinJSBridge.invoke === "function") {
-      window.WeixinJSBridge.invoke("getNetworkType", {}, () => tryAutoPlay());
+    // 由音频真实播放态同步按钮，确保不出现状态漂移
+    bgm.addEventListener("playing", () => syncUI("playing"));
+    bgm.addEventListener("play", () => {
+      if (!bgm.paused) syncUI("playing");
+    });
+    bgm.addEventListener("pause", () => {
+      if (userPaused) syncUI("muted");
+    });
+
+    // 微信内置浏览器自动播放标准钩子（iOS 微信必须套 getNetworkType 回调才最稳定放行）
+    function triggerWeixinAutoPlay() {
+      if (userPaused) return;
+      if (typeof window.WeixinJSBridge === "object" && typeof window.WeixinJSBridge.invoke === "function") {
+        window.WeixinJSBridge.invoke("getNetworkType", {}, () => {
+          tryAutoPlay(true);
+        });
+      }
+      tryAutoPlay(true);
     }
+
+    document.addEventListener("WeixinJSBridgeReady", triggerWeixinAutoPlay, false);
+    if (typeof window.WeixinJSBridge === "object") {
+      triggerWeixinAutoPlay();
+    }
+
+    // 音频加载就绪 / 页面展示 / 切回前台时自动补试
+    bgm.addEventListener("loadeddata", () => tryAutoPlay());
+    bgm.addEventListener("canplay", () => tryAutoPlay());
     window.addEventListener("pageshow", () => tryAutoPlay());
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !userPaused && bgm.paused) {
+        tryAutoPlay();
+      }
+    });
+
+    // 立即尝试默认打开
     tryAutoPlay();
 
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       if (bgm.paused) {
         userPaused = false;
-        bgm.play().then(() => syncUI(true, false)).catch(() => syncUI(false, true));
+        tryAutoPlay(true);
       } else {
         userPaused = true;
         bgm.pause();
-        syncUI(false, false);
+        syncUI("muted");
       }
     });
 
-    // 轻触空白处：若音乐尚未被浏览器放行则立刻开启，同时释放 1 枚轻柔金音符
+    // 全手势兼容首触解锁（覆盖 iOS Safari / 微信 WKWebView 的 touchstart/touchend/click 与桌面端 pointerdown/keydown）
+    function unlockOnFirstGesture(e) {
+      if (e.target && e.target.closest && e.target.closest(".music-wrap")) return;
+      if (bgm.paused && !userPaused) {
+        tryAutoPlay(true);
+      }
+    }
+    ["touchstart", "touchend", "click", "keydown"].forEach((ev) => {
+      document.addEventListener(ev, unlockOnFirstGesture, { passive: true });
+    });
+
+    // 轻触空白处：同步尝试解锁音频并释放 1 枚轻柔金音符
     document.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".music-wrap")) return;
       if (bgm.paused && !userPaused) {
-        bgm.play().then(() => syncUI(true, false)).catch(() => {});
+        tryAutoPlay(true);
       }
       if (tapNotes.length < 12) {
         tapNotes.push({
